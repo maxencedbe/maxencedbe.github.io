@@ -79,6 +79,7 @@ const educationFr = [
     title: "Télécom SudParis",
     date: "2023 – 2026",
     role: "Diplôme d'ingénieur, spécialisation Modélisations Statistiques et Applications",
+    scale: 0.9187, // as in English: the same width as the X's
     icon: "/TSP.png",
     iconColour: "/TSP-colour.png",
     iconNeutral: "/TSP-neutral.png",
@@ -113,31 +114,33 @@ const withRatio = (items) => items.map((item) => {
     id="home"
     class="relative flex flex-col items-center justify-center w-full px-4 sm:px-6 md:px-8 lg:px-12 h-[100svh] -mt-[calc(65px+env(safe-area-inset-top,0px))]"
   >
-    <div class="flex flex-col lg:flex-row items-center justify-center w-full max-w-6xl gap-8 md:gap-16 lg:gap-32 xl:gap-40">
-      <div class="w-full lg:w-auto flex flex-col items-stretch lg:items-start text-center lg:text-left">
-        <h1 class="text-3xl sm:text-5xl md:text-6xl font-bold text-black dark:text-white reveal-up">
+    <!-- One column, the name and role above the portrait, the group lifted a
+         little above the true centre: centred exactly, it reads as low. The
+         portrait is framed a little high in its circle, with no outline. The
+         data-hero-* hooks are for the opening (src/scripts/intro.js). -->
+    <div class="flex flex-col items-center justify-center w-full max-w-6xl gap-8 lg:gap-10 -mt-[4vh]">
+      <div data-hero-text class="w-full flex flex-col items-center text-center">
+        <h1 class="text-3xl sm:text-5xl md:text-6xl lg:text-[4rem] font-bold tracking-tight text-black dark:text-white reveal-up">
           Maxence Debes
         </h1>
-        <p class="mt-1 sm:mt-3 text-lg sm:text-2xl md:text-3xl text-black dark:text-white lg:pl-[1.5px]">
-          <span data-i18n="hero.role" data-locale-fade class="text-pink-400 font-semibold reveal-up reveal-delay-100">
-            Data Scientist · ML Engineer
-          </span>
+        <p class="mt-3 text-lg sm:text-2xl md:text-3xl lg:text-[1.5rem] text-black dark:text-white">
+          <span class="font-medium reveal-up reveal-delay-100"><span data-i18n="hero.role">Data Scientist · ML Engineer</span></span>
         </p>
       </div>
 
-      <div class="flex justify-center items-center mt-2 lg:mt-0 reveal-scale reveal-delay-200">
-        <div class="w-40 sm:w-50 md:w-60 lg:w-72 aspect-square rounded-full border border-black/20 dark:border-white/20 overflow-hidden">
+      <div data-hero-photo class="flex justify-center items-center mt-2 lg:mt-0 reveal-scale reveal-delay-200">
+        <div class="w-36 lg:w-46 aspect-square rounded-full overflow-hidden">
           <img
             src="/Profile_picture.jpg"
             alt="Photo"
-            class="w-full h-full object-cover scale-135 lg:translate-x-5 lg:translate-y-7 translate-x-3 translate-y-3 transition-transform duration-500 hover:scale-[1.40]"
+            class="w-full h-full object-cover scale-135 translate-x-3 translate-y-0.5 lg:translate-x-5 lg:translate-y-3"
           />
         </div>
       </div>
     </div>
 
     <div class="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2">
-      <div class="flex flex-col items-center gap-2 reveal-up reveal-early" style={{ transitionDelay: "800ms" }}>
+      <div data-hero-scroll class="flex flex-col items-center gap-2 reveal-up reveal-early" style={{ transitionDelay: "800ms" }}>
         <span data-i18n="scroll" class="text-xs font-bold tracking-widest text-black dark:text-white uppercase">Scroll</span>
         <!-- Which hint you get is a question of what you point with, not how wide the
            screen is. A tablet is wide enough for sm:, so the width test alone handed
@@ -168,7 +171,7 @@ const withRatio = (items) => items.map((item) => {
       <h2 data-i18n="about.heading" class="text-4xl font-bold text-black dark:text-white mb-8 md:mb-10 text-center reveal-up reveal-delay-100">
         About me
       </h2>
-      <p data-i18n="about.bio" class="text-base sm:text-lg leading-relaxed mb-10 text-justify mobile-narrow text-black dark:text-white reveal-up reveal-delay-200">
+      <p data-i18n="about.bio" class="text-base sm:text-lg leading-[26px] sm:leading-[29px] mb-10 text-justify mobile-narrow text-black dark:text-white reveal-up reveal-delay-200">
         Recent graduate of École Polytechnique (MSc in Data Science) and Télécom SudParis (Master’s in Engineering). My profile is deeply rooted in Data Science, with a strong specialization in Machine Learning and AI, built on a solid academic background in mathematics and computer science. I enjoy solving complex technical problems by combining mathematical rigor with advanced Python programming to build robust, data-driven solutions.
       </p>
     </div>
@@ -248,17 +251,17 @@ const withRatio = (items) => items.map((item) => {
           <div>
             <h3 data-i18n="skills.lang" class="text-lg font-semibold mb-2.5 text-black dark:text-white text-center lg:text-left">Spoken languages</h3>
             <div data-sep-row class="flex flex-wrap items-center gap-2 justify-center lg:justify-start">
-              <span data-locale-fade class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
+              <span class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
                 <span class="grayscale">🇫🇷</span>
                 <span data-i18n="lang.french">French (native)</span>
               </span>
               <div class="sep-rule w-[1px] h-4 bg-black/20 dark:bg-white/20" aria-hidden="true"></div>
-              <span data-locale-fade class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
+              <span class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
                 <span class="grayscale">🇬🇧</span>
                 <span data-i18n="lang.english">English (C1)</span>
               </span>
               <div class="sep-rule w-[1px] h-4 bg-black/20 dark:bg-white/20" aria-hidden="true"></div>
-              <span data-locale-fade class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
+              <span class="px-2 text-sm font-medium text-black dark:text-white inline-flex items-center gap-1.5">
                 <span class="grayscale">🇩🇪</span>
                 <span data-i18n="lang.german">German (A2)</span>
               </span>
@@ -289,7 +292,7 @@ const withRatio = (items) => items.map((item) => {
         <h2 data-i18n="projects.heading" class="text-4xl font-bold text-black dark:text-white text-center md:mb-10 mb-8 reveal-up reveal-delay-100">
           My projects
         </h2>
-        <p data-i18n="projects.desc" class="text-base sm:text-lg leading-relaxed text-justify mobile-narrow mb-6 md:mb-8 text-black dark:text-white reveal-up reveal-delay-200">
+        <p data-i18n="projects.desc" class="text-base sm:text-lg leading-[26px] sm:leading-[29px] text-justify mobile-narrow mb-6 md:mb-8 text-black dark:text-white reveal-up reveal-delay-200">
           A mix of academic research, personal builds, and professional work, all centered around AI, data, and software engineering. Some explore ideas I was simply curious about, others solve problems I ran into along the way. Most link to a repository if you want to dig into the code, and a few are still evolving as I keep iterating on them.
         </p>
       </div>
@@ -359,7 +362,7 @@ const withRatio = (items) => items.map((item) => {
                 class="mt-2 self-center sm:self-start flex items-center justify-center gap-2 text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 font-semibold cursor-pointer text-sm transition-colors duration-300 group"
               >
                 <span data-i18n="contact.send">Send message</span>
-                <svg data-locale-fade xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
                   <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 19.5l15-15m0 0H8.25m11.25 0v11.25"></path>
                 </svg>
               </button>
@@ -468,6 +471,8 @@ const withRatio = (items) => items.map((item) => {
 
 <script>
   import { tidySeparators, watchSeparators } from '../components/tidySeparators.js';
+  import { flushSync } from 'react-dom';
+  import { refocus } from '../scripts/refocus.js';
 
   // ── Translations ──────────────────────────────────────────────────────────
   const translations: Record<string, Record<string, string>> = {
@@ -547,77 +552,77 @@ const withRatio = (items) => items.map((item) => {
     if (subjectEl) subjectEl.value = formSubjects[locale] || formSubjects.en;
   }
 
+  // How the page changes language: the text that reads differently blurs out and
+  // comes back into focus in the other language (src/scripts/refocus.js), the
+  // gesture the opening cloud leaves with and the portrait arrives with.
   window.switchLocale = async (newLocale: string) => {
-    // Fade the whole page content as one block instead of each text/card
-    // individually — per-element fades let differing EN/FR text lengths
-    // reflow while partially visible (things "jumping"). Hiding the entire
-    // wrapper means any reflow happens off-screen, so nothing can jump.
     const wrapper = document.getElementById('content-wrapper') as HTMLElement;
+    const shown = document.documentElement.getAttribute('data-locale') || localStorage.getItem('locale') || 'en';
 
-    // The navbar lives outside #content-wrapper, so fading that wrapper alone
-    // left its locale-dependent labels ("View resume"…) swapping instantly
-    // while everything else cross-faded. Fade those too — matched by the
-    // `data-locale-fade` marks they already carry — but only the marked bits,
-    // not the whole bar: blanking it would take the language toggle away from
-    // under the pointer that just clicked it.
-    const outsideFaders = () =>
-      ([...document.querySelectorAll('[data-locale-fade]')] as HTMLElement[])
-        .filter(el => !wrapper.contains(el));
+    // What is on screen, to hold it there: a paragraph that takes one line more
+    // in the other language pushes down all that follows, and the page is then
+    // scrolled by as much. Titles, logos and icons, whose places depend only on
+    // what stands above them.
+    const held = ([...wrapper.querySelectorAll('h1, h2, h3, h4, img, svg, [data-locale-fade]')] as HTMLElement[])
+      .filter((el) => !el.parentElement?.closest('svg'))
+      .map((el) => ({ el, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && r.bottom > 65 && r.top < window.innerHeight)
+      .map(({ el, r }) => ({ el, top: r.top }));
+    // How far most of them have moved.
+    const drift = () => {
+      const count = new Map<number, number>();
+      for (const { el, top } of held) {
+        if (!el.isConnected) continue;
+        const d = Math.round((el.getBoundingClientRect().top - top) * 4) / 4;
+        count.set(d, (count.get(d) || 0) + 1);
+      }
+      return [...count].sort((x, y) => y[1] - x[1])[0]?.[0] ?? 0;
+    };
+    const hold = () => {
+      const lenis = (window as any).lenis;
+      if (lenis) lenis.stop();
+      const delta = drift();
+      if (delta !== 0) window.scrollBy({ top: delta, behavior: 'instant' });
+      if (lenis) {
+        lenis.targetScroll = window.scrollY;
+        lenis.animatedScroll = window.scrollY;
+        lenis.start();
+      }
+    };
 
-    const fadeOut = (els: HTMLElement[]) => els.forEach(el => {
-      el.style.transition = 'opacity 0.2s ease-in';
-      el.style.opacity = '0';
-    });
+    // At once, not at React's leisure: the text and its place are read next.
+    // A probe only looks at what the new text would be.
+    const show = (locale: string, probe = false) => {
+      applyLocaleStatic(locale);
+      flushSync(() => {
+        document.dispatchEvent(new CustomEvent('locale-change', { detail: { locale, probe } }));
+      });
+    };
 
-    // Pick the section closest to the top of the viewport as scroll anchor
-    const sections = [...document.querySelectorAll('section')] as HTMLElement[];
-    const anchor = sections.reduce((best, s) => {
-      const top = s.getBoundingClientRect().top;
-      const bestTop = best.getBoundingClientRect().top;
-      return Math.abs(top) < Math.abs(bestTop) ? s : best;
-    }, sections[0]);
-    const anchorTopBefore = anchor.getBoundingClientRect().top;
+    const probe = (read: () => void) => {
+      show(newLocale, true);
+      read();
+      show(shown, true);
+    };
+    const change = async (swapped: () => void) => {
+      localStorage.setItem('locale', newLocale);
+      document.documentElement.lang = newLocale;
+      document.documentElement.setAttribute('data-locale', newLocale);
+      show(newLocale);
+      // Before the new language is first drawn, so that no jump shows.
+      hold();
+      swapped();
 
-    fadeOut([wrapper, ...outsideFaders()]);
-    await new Promise(r => setTimeout(r, 200));
+      // Let React islands (ProjectGrid, ExperienceRow...) finish re-rendering
+      await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+      hold();
 
-    applyLocaleStatic(newLocale);
-    localStorage.setItem('locale', newLocale);
-    document.documentElement.lang = newLocale;
-    document.documentElement.setAttribute('data-locale', newLocale);
-    document.dispatchEvent(new CustomEvent('locale-change', { detail: { locale: newLocale } }));
+      // Scroll position is now settled — safe for the progress bar to glide
+      // to its new target instead of ignoring scroll/resize noise.
+      document.dispatchEvent(new CustomEvent('locale-transition-settle'));
+    };
 
-    // Let React islands (ProjectGrid, ExperienceRow...) finish re-rendering
-    await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-
-    // Correct scroll so the same section sits back under the viewport top —
-    // safe now since the wrapper is fully invisible, nothing to see jump.
-    const lenis = (window as any).lenis;
-    if (lenis) lenis.stop();
-    const delta = anchor.getBoundingClientRect().top - anchorTopBefore;
-    if (delta !== 0) window.scrollBy({ top: delta, behavior: 'instant' });
-    if (lenis) {
-      lenis.targetScroll = window.scrollY;
-      lenis.animatedScroll = window.scrollY;
-      lenis.start();
-    }
-
-    // Scroll position is now settled — safe for the progress bar to glide
-    // to its new target instead of ignoring scroll/resize noise.
-    document.dispatchEvent(new CustomEvent('locale-transition-settle'));
-
-    // Re-queried rather than reusing the fade-out list: React has re-rendered
-    // the navbar in between, and this way a replaced node is still picked up.
-    const fadingBack = [wrapper, ...outsideFaders()];
-    fadingBack.forEach(el => {
-      el.style.transition = 'opacity 0.35s ease-out';
-      el.style.opacity = '1';
-    });
-    await new Promise(r => setTimeout(r, 380));
-    fadingBack.forEach(el => {
-      el.style.transition = '';
-      el.style.opacity = '';
-    });
+    await refocus(probe, change);
   };
 
   // Scoped to About, not the whole document: the project filters are a React

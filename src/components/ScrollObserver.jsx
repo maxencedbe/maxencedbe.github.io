@@ -56,7 +56,7 @@ export default function ScrollObserver() {
             }
         };
 
-        // Check if constellation intro is active — if so, pause until stagger-complete
+        // Check if the intro is active — if so, pause until stagger-complete
         if (document.body.classList.contains('is-loading')) {
             isPaused = true;
         }

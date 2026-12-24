@@ -1,12 +1,11 @@
 ---
 import Navbar from "../components/Navbar.jsx";
-import AnimatedBackground from "../components/AnimatedBackground.jsx";
 import ScrollObserver from "../components/ScrollObserver.jsx";
 import { ClientRouter } from "astro:transitions";
 import SideNav from "../components/SideNav.jsx";
 import "../styles/global.css";
 
-const { title, showNavbar = true, isLocked = false, showBackground = true } = Astro.props;
+const { title, showNavbar = true, isLocked = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const isLockedPage = isLocked;
 
@@ -91,6 +90,8 @@ const isLockedPage = isLocked;
         if (!(y > 0)) return; // 0 (or top) => let the normal intro run from the top
 
         function apply() {
+          // The opening plays from the top of the page, and ends there.
+          if (window.__introPlays) return;
           window.scrollTo(0, y);
           if (window.lenis) {
             try { window.lenis.scrollTo(y, { immediate: true, force: true }); } catch (e) {}
@@ -163,6 +164,11 @@ const isLockedPage = isLocked;
         const locale = localStorage.getItem("locale") || "en";
         ev.newDocument.documentElement.lang = locale;
         ev.newDocument.documentElement.setAttribute("data-locale", locale);
+
+        // No opening on the way from another page. Taken off before Lenis
+        // starts there: it would wait, stopped, for an end that never comes,
+        // and the wheel would do nothing.
+        ev.newDocument.body.classList.remove("is-loading");
       });
 
       document.addEventListener("astro:after-swap", () => {
@@ -219,7 +225,7 @@ const isLockedPage = isLocked;
     </style>
 
     <style>
-      /* Hide content during constellation intro */
+      /* Hide content until the intro starts */
       body.is-loading #content-wrapper,
       body.is-loading #sidenav-wrapper-el {
         opacity: 0;
@@ -229,7 +235,7 @@ const isLockedPage = isLocked;
         transform: translateY(-100px);
         pointer-events: none;
       }
-      /* Dot pattern fades in during the constellation build */
+      /* Dot pattern fades in as the page arrives */
       #background-pattern {
         opacity: 0;
         transition: opacity 3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -237,7 +243,7 @@ const isLockedPage = isLocked;
       #background-pattern.dots-visible {
         opacity: 1;
       }
-      /* Locked pages (404) skip the constellation intro entirely: content is
+      /* Locked pages (404) skip the intro entirely: content is
          never hidden, and the dot pattern just fades in quickly. */
       body.is-locked #background-pattern {
         transition: opacity 0.3s ease;
@@ -273,11 +279,39 @@ const isLockedPage = isLocked;
       #navbar-wrapper-el {
         transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       }
+      /* When the opening plays (src/scripts/intro.js), it brings the navbar
+         and the side nav in itself: the wrappers show at once, in place, its
+         animations' start frames holding them back. */
+      :global(html.intro-llm) #content-wrapper,
+      :global(html.intro-llm) #navbar-wrapper-el,
+      :global(html.intro-llm) #sidenav-wrapper-el {
+        transition: none;
+      }
+      :global(html.intro-llm) body.is-loading #navbar-wrapper-el {
+        transform: none;
+      }
+      /* A wrapper that is fading in holds its bar's z-index inside itself, and
+         would sit under <main>, which then takes the clicks until the fade is
+         over: the wrappers carry the bars' own level meanwhile. */
+      :global(html.intro-llm) #navbar-wrapper-el,
+      :global(html.intro-llm) #sidenav-wrapper-el {
+        position: relative;
+        z-index: 90;
+      }
+      :global(html.intro-llm) #sidenav-wrapper-el {
+        z-index: 50;
+      }
     </style>
   </head>
   <body
     class={`flex flex-col min-h-screen ${isLocked ? "is-locked" : "is-loading"}`}
   >
+    {import.meta.env.DEV && (
+      <script is:inline>
+        /* On the dev server, every load replays the intro. */
+        try { sessionStorage.removeItem("intro-played"); } catch (e) {}
+      </script>
+    )}
     <script is:inline>
       /* The arrival sequence plays once per tab. A reload, or coming back to
          the tab, drops straight to the finished page: run here, before anything
@@ -290,8 +324,8 @@ const isLockedPage = isLocked;
         if (!seen || !document.body.classList.contains("is-loading")) return;
         document.body.classList.remove("is-loading");
         document.documentElement.classList.add("intro-skip");
-        // Kept for the page's life, unlike intro-skip: the dot pattern and the
-        // constellation, which mounts later, read it to skip their own build.
+        // Kept for the page's life, unlike intro-skip: the dot pattern reads it
+        // to skip its fade.
         document.documentElement.classList.add("intro-skipped");
         window.__introSkipped = true;
         // The page is held invisible while it puts itself back together —
@@ -327,9 +361,6 @@ const isLockedPage = isLocked;
 
     <div id="background-pattern" class="fixed inset-0 -z-50 pointer-events-none"></div>
 
-    {showBackground && (
-      <AnimatedBackground client:only="react" transition:persist="background" instant={isLocked} />
-    )}
     {
       showNavbar && (
         <div id="navbar-wrapper-el">
@@ -377,13 +408,16 @@ const isLockedPage = isLocked;
     )}
     <ScrollObserver client:only="react" />
     <script>
+      import "../scripts/intro";
+    </script>
+    <script>
       // Track real Astro client-side navigations vs F5 reloads
       let isAstroNavigation = false;
       document.addEventListener('astro:before-swap', () => {
         isAstroNavigation = true;
       });
 
-      // Fade in the dot pattern 500ms into the constellation build
+      // Fade in the dot pattern 500ms into the intro
       if (document.body.classList.contains('is-loading')) {
         setTimeout(() => {
           const bg = document.getElementById('background-pattern');
@@ -394,8 +428,10 @@ const isLockedPage = isLocked;
         if (bg) bg.classList.add('dots-visible');
       }
 
-      // Reveal content once constellation is ready (F5 path)
-      document.addEventListener('constellation-ready', () => {
+      // Reveal content once the intro starts (F5 path). On the home page the
+      // opening (src/scripts/intro.js) takes the hero, the navbar and the side
+      // nav from here.
+      document.addEventListener('intro-ready', () => {
         // Already finished — a skipped intro, or a page that never had one.
         if (!document.body.classList.contains('is-loading')) return;
         try { sessionStorage.setItem('intro-played', '1'); } catch (e) {}
@@ -473,6 +509,24 @@ const isLockedPage = isLocked;
           sessionStorage.removeItem('langScroll');
         }
       });
+
+      // The intro starts once every listener above, and the opening's, is in
+      // place, and once the islands have hydrated: a page reloaded part-way
+      // down gets every reveal class marked visible at once, and an island
+      // that hadn't hydrated yet would find classes its server render didn't
+      // have. (Nothing happens if the page isn't loading: a skipped intro, or
+      // a locked page.)
+      const whenHydrated = (fn) => {
+        const pending = () => document.querySelector('astro-island[ssr]');
+        if (!pending()) return fn();
+        const mo = new MutationObserver(() => {
+          if (pending()) return;
+          mo.disconnect();
+          fn();
+        });
+        mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['ssr'] });
+      };
+      whenHydrated(() => setTimeout(() => document.dispatchEvent(new CustomEvent('intro-ready')), 30));
     </script>
   </body>
 </html>

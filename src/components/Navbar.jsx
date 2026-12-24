@@ -105,7 +105,9 @@ export default function Navbar() {
 
     const handler = (e) => {
       setActiveLocale(e.detail.locale);
-      setBubbleLocale(e.detail.locale);
+      // A probe only looks at what the new text would be: the toggle keeps
+      // showing the language just picked.
+      if (!e.detail.probe) setBubbleLocale(e.detail.locale);
     };
     document.addEventListener('locale-change', handler);
     return () => document.removeEventListener('locale-change', handler);
@@ -223,8 +225,8 @@ export default function Navbar() {
         el.style.setProperty('--brand-ax', `${m.axence}px`);
         el.style.setProperty('--brand-eb', `${m.ebes}px`);
         el.style.setProperty('--brand-shift', `${(reflow ? m.weld : m.axence + m.weld)}px`);
-        // The exact distance AnimatedBackground fades over, so the two stay
-        // locked together. Refreshed here, which also runs on resize.
+        // The first half of the viewport's height. Refreshed here, which also
+        // runs on resize.
         el.style.setProperty('--brand-range', `${window.innerHeight * 0.5}px`);
         // Inline widths would beat the width keyframes above lg, so the
         // fallback's leftovers are cleared before handing over.
@@ -242,11 +244,10 @@ export default function Navbar() {
     else measure();
 
     // Wordmark → monogram, for engines without scroll-driven animations. Driven
-    // by the exact expression AnimatedBackground uses to fade itself out
-    // (1 - scrollY / (innerHeight * 0.5)); deriving both from the same scroll
-    // position, rather than giving this its own duration or threshold, is what
-    // keeps the two genuinely in step. Throttled to one frame, since scroll
-    // fires far more often than the screen refreshes.
+    // by the same range as the CSS path (1 - scrollY / (innerHeight * 0.5)),
+    // straight from the scroll position rather than with a duration or
+    // threshold of its own. Throttled to one frame, since scroll fires far more
+    // often than the screen refreshes.
     //
     // Where the CSS path is available none of this is registered at all: the
     // letters and the mask are both the compositor's business, and no scroll
@@ -278,11 +279,8 @@ export default function Navbar() {
     // when the bar retracts.
     //
     // Nothing measured here depends on the viewport height — only the range
-    // does — so a height-only change has nothing to redo. This also matches
-    // AnimatedBackground, whose own resize already returns early unless the
-    // width moved by 50px, so its fade distance was staying put while this
-    // one chased the bar: holding both still is what actually keeps the two in
-    // step.
+    // does — so a height-only change has nothing to redo, and the range holds
+    // still while a phone's bar retracts rather than chasing it.
     let lastWidth = window.innerWidth;
     const onResize = () => {
       if (window.innerWidth === lastWidth) return;
@@ -439,14 +437,14 @@ export default function Navbar() {
 
           <div className="hidden lg:flex items-center gap-4">
             <div className="w-[1px] h-4 bg-black/30 dark:bg-white/30"></div>
-            <a data-locale-fade href={resumeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300">
+            <a href={resumeUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              {resumeViewLabel}
+              <span data-locale-fade>{resumeViewLabel}</span>
             </a>
-            <div data-locale-fade className="w-[1px] h-4 bg-black/30 dark:bg-white/30"></div>
-            <a data-locale-fade href={resumeUrl} download className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300">
+            <div className="w-[1px] h-4 bg-black/30 dark:bg-white/30"></div>
+            <a href={resumeUrl} download className="flex items-center gap-1.5 text-sm font-semibold tracking-wide text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300">
               <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              {resumeDownloadLabel}
+              <span data-locale-fade>{resumeDownloadLabel}</span>
             </a>
           </div>
         </div>
@@ -526,7 +524,6 @@ export default function Navbar() {
                 appeared to thicken the navbar's edge. */}
             <div className="px-6 pt-3 pb-5 flex flex-col">
             <a
-              data-locale-fade
               href={resumeUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -534,17 +531,16 @@ export default function Navbar() {
               className="flex items-center gap-3 py-3 text-sm font-semibold text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
-              {resumeViewLabel}
+              <span data-locale-fade>{resumeViewLabel}</span>
             </a>
             <a
-              data-locale-fade
               href={resumeUrl}
               download
               onClick={() => setIsMobileMenuOpen(false)}
               className="flex items-center gap-3 py-3 text-sm font-semibold text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300"
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-              {resumeDownloadLabel}
+              <span data-locale-fade>{resumeDownloadLabel}</span>
             </a>
             <div className="mt-2 pt-3 border-t border-black/8 dark:border-white/8 flex gap-2">
               {['en', 'fr'].map((code) => (

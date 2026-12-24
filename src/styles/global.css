@@ -473,8 +473,7 @@ html {
    A scroll-driven animation hands the whole thing to the compositor, where the
    scrolling already happens, so the letters and the page move as one. The
    distances are measured once in JavaScript and passed in as custom properties;
-   the range matches AnimatedBackground's own fade (innerHeight * 0.5 = 50vh),
-   which is what keeps the two effects synchronised.
+   the range is the first half of the viewport's height (50vh).
 --------------------------------------------------------------------------- */
 /* Travels its own width plus the feather. Its own width alone used to land it
    exactly on the box's left edge, where overflow cut it off; now that the

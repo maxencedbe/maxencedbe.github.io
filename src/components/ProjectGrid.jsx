@@ -357,7 +357,7 @@ export default function ProjectGrid() {
               <div className="flex flex-col gap-0 w-full items-center pb-4 md:pb-8">
                 {filteredProjects.slice(3).map((project, index) => (
                   <motion.div
-                    key={project.title}
+                    key={index}
                     className="flex flex-col items-center w-full"
                   >
                     <div className="w-full h-px bg-linear-to-r from-transparent via-black/25 to-transparent dark:via-white/25 my-3.5 md:my-3" aria-hidden="true"></div>

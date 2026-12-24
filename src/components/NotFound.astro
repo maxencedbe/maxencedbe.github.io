@@ -1,0 +1,57 @@
+---
+// The 404 page's content, shared by the two languages. GitHub Pages serves
+// /404.html for every missing address, so that page picks its language itself.
+// The figure is drawn, and the way home played, by src/scripts/lost.js.
+const { lang = "en" } = Astro.props;
+const words = {
+  en: { title: "Page not found", back: "Back to home page" },
+  fr: { title: "Page introuvable", back: "Retour à l'accueil" },
+};
+---
+
+<div class="flex flex-1 flex-col items-center justify-center text-center px-4 -mt-[4vh]">
+  <h1 class="text-black dark:text-white">
+    <span data-lost class="block font-bold leading-none tracking-tight text-[clamp(8.5rem,28vw,17rem)]" style="opacity: 0">404</span>
+    <span data-lost-words class="block mt-3 sm:mt-4"><span data-lost-title class="block text-xl sm:text-2xl font-medium">{words[lang].title}</span></span>
+  </h1>
+  <div data-lost-words class="mt-6">
+    <a data-lost-home
+      href="/"
+      class="inline-flex items-center gap-1.5 text-sm font-semibold tracking-wide text-black dark:text-white hover:text-pink-400 dark:hover:text-pink-400 transition-colors duration-300 no-underline"
+    >
+      <!-- transition-none is load-bearing: a global rule gives the icon its own
+           0.3s colour transition on an `ease` curve, while the link animates on
+           Tailwind's cubic-bezier(0.4, 0, 0.2, 1). Same duration, different
+           path, so the arrow visibly trailed the text. With no transition of its
+           own it just inherits the link's animated colour each frame. -->
+      <svg class="transition-none" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span data-lost-back>{words[lang].back}</span>
+    </a>
+  </div>
+</div>
+
+<script is:inline data-astro-rerun define:vars={{ lang, words }}>
+  // (Rerun: coming back here with the browser's button swaps the page in, and a
+  // script already seen would not run again.)
+  // The language picked on the rest of the site, else the address's. Run before
+  // anything is painted, so no other language flashes first.
+  let locale = lang;
+  try {
+    if (lang === "en") locale = localStorage.getItem("locale") || (location.pathname.startsWith("/fr") ? "fr" : "en");
+    // The link goes to "/", not "/fr", whose whole body is a redirect: a full
+    // load, which the way home could not cross. The home page takes its
+    // language from here.
+    if (locale === "fr") localStorage.setItem("locale", "fr");
+  } catch (e) {}
+  const w = words[locale] || words.en;
+  document.querySelector("[data-lost-title]").textContent = w.title;
+  document.querySelector("[data-lost-back]").textContent = w.back;
+  document.title = w.title;
+</script>
+
+<script>
+  import "../scripts/lost.js";
+</script>

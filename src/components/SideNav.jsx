@@ -7,6 +7,11 @@ const DOT_SPACING = DOT_SIZE + GAP_SIZE;
 const PAD_TOP = 4;
 const FIRST_DOT_CENTER = PAD_TOP + DOT_SIZE / 2;
 
+// Over the hero the nav is hidden, so the hero stays symmetrical. It answers
+// the navbar's wordmark: the moment that has folded shut into "MD", the nav
+// slides in from the right, and it leaves as soon as the wordmark starts to
+// open again.
+
 const SideNav = () => {
   const locale = useLocale();
   const [activeSection, setActiveSection] = useState('home');
@@ -19,6 +24,9 @@ const SideNav = () => {
   // position. Set in an effect, not as initial state, so the server and the
   // first client render still agree.
   const [settling, setSettling] = useState(false);
+  // The navbar's wordmark folds into "MD" over the first half of the
+  // viewport's height, scrolled (see Navbar); how far along that is, 0–1.
+  const [progress, setProgress] = useState(0);
   const activeSectionRef = useRef('home');
   // While a click-driven scroll is travelling, the dot already shows where it
   // is going and the scroll spy must not drag it back through every section the
@@ -46,6 +54,46 @@ const SideNav = () => {
   useEffect(() => {
     activeSectionRef.current = activeSection;
   }, [activeSection]);
+
+  useEffect(() => {
+    // The range is measured as the wordmark's is: from innerHeight, and only
+    // again when the width changes, so the two stay together while a phone's
+    // bar retracts.
+    let r = window.innerHeight * 0.5;
+    let lastWidth = window.innerWidth;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      setProgress(Math.min(1, Math.max(0, window.scrollY / r)));
+    };
+    const onScroll = () => {
+      if (!ticking) { ticking = true; requestAnimationFrame(update); }
+    };
+    const onResize = () => {
+      if (window.innerWidth === lastWidth) return;
+      lastWidth = window.innerWidth;
+      r = window.innerHeight * 0.5;
+      onScroll();
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  // In once the wordmark has closed, out as soon as it opens.
+  const closed = progress >= 1;
+  const heroStyle = {
+    opacity: closed ? 1 : 0,
+    transform: closed ? 'none' : 'translateX(14px)',
+    pointerEvents: closed ? undefined : 'none',
+    transition: closed
+      ? 'opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1)'
+      : 'opacity 0.35s ease, transform 0.35s ease',
+  };
 
   useEffect(() => {
     if (!document.body.classList.contains('is-loading')) {
@@ -161,7 +209,12 @@ const SideNav = () => {
 
   return (
     <div className={`fixed right-6 top-1/2 -translate-y-1/2 z-50 hidden md:flex ${settling ? 'sidenav-settling' : ''}`}>
-      <div className="relative flex flex-col items-center py-1 px-2">
+      <div
+        className="relative flex flex-col items-center py-1 px-2"
+        style={{
+          ...heroStyle,
+        }}
+      >
         <div
           style={{
             position: 'absolute', left: '50%', transform: 'translateX(-50%)',
