@@ -49,6 +49,53 @@ const HamburgerIcon = ({ isOpen }) => (
   </svg>
 );
 
+// Changes theme with every colour on screen moving together, for the browsers
+// that do not get the view transition.
+//
+// CSS transitions cannot do this. `color` is inherited, so an element whose
+// parent is mid-transition sees its own value change and starts a transition of
+// its own, late, and its children after it; the reveal delays of the page were
+// added on top. The rules under a section title took three rounds to settle.
+// Here the colours are read before and after, and every element that changed is
+// taken from one to the other over the same span. What is far off screen just
+// changes. `filter` is for the black icons that dark mode inverts, and the last
+// one for the fading rules, whose colour sits inside a gradient.
+const COLOURS = ["color", "backgroundColor", "borderTopColor", "borderBottomColor", "fill", "stroke", "stopColor", "filter", "--tw-gradient-via"];
+let fades = [];
+
+function fadeColours(apply) {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return apply();
+
+  const h = window.innerHeight;
+  const near = [...document.body.querySelectorAll("*")].filter((el) => {
+    const r = el.getBoundingClientRect();
+    return r.bottom > -h / 2 && r.top < h * 1.5;
+  });
+  const els = [document.documentElement, document.body, ...near];
+  const read = () => els.map((el) => {
+    const cs = getComputedStyle(el);
+    return COLOURS.map((p) => (p.startsWith("--") ? cs.getPropertyValue(p) : cs[p]));
+  });
+
+  // Read before the previous fade is dropped, so a second tap picks the colours
+  // up where they are.
+  const before = read();
+  fades.forEach((f) => f.cancel());
+  apply();
+  const after = read();
+
+  fades = [];
+  els.forEach((el, i) => {
+    const from = {}, to = {};
+    COLOURS.forEach((p, k) => {
+      if (before[i][k] === after[i][k]) return;
+      from[p] = before[i][k];
+      to[p] = after[i][k];
+    });
+    if (Object.keys(to).length) fades.push(el.animate([from, to], { duration: 350, easing: "ease" }));
+  });
+}
+
 export default function Navbar() {
   // Seeded with the server-rendered default rather than localStorage, for the
   // same reason as useLocale: reading the stored locale here made the first
@@ -86,6 +133,7 @@ export default function Navbar() {
   const menuContentRef = useRef(null);
   const menuPanelRef = useRef(null);
   const [menuHeight, setMenuHeight] = useState(0);
+  const swapTimerRef = useRef(0);
 
   useIsomorphicLayoutEffect(() => {
     setTheme(document.documentElement.classList.contains("dark") ? "dark" : "light");
@@ -299,15 +347,15 @@ export default function Navbar() {
     const newTheme = theme === "dark" ? "light" : "dark";
     const root = document.documentElement;
 
-    // Marks the swap for the CSS below, which stops the navbar interpolating its
-    // colours.
+    // Marks the swap for the CSS, which stops every element from running its own
+    // colour transition: the page changes as one, here.
     root.dataset.themeSwap = "";
-    window.setTimeout(() => { delete root.dataset.themeSwap; }, 750);
+    window.clearTimeout(swapTimerRef.current);
+    swapTimerRef.current = window.setTimeout(() => { delete root.dataset.themeSwap; }, 750);
 
     const apply = () => {
       setTheme(newTheme);
-      if (newTheme === "dark") document.documentElement.classList.add("dark");
-      else document.documentElement.classList.remove("dark");
+      root.classList.toggle("dark", newTheme === "dark");
       localStorage.setItem("theme", newTheme);
     };
     // Touch devices never take the cross-fade, even where the API exists. A view
@@ -317,26 +365,18 @@ export default function Navbar() {
     // backdrop-filter, and a blur has no backdrop inside a snapshot — and as the
     // page pulling back inside Safari's bars. A coarse pointer rules it out
     // rather than `(hover: none)` alone, which some touch devices contradict.
-    //
-    // What they get instead is the colour transition every element already
-    // carries, stretched for the length of the swap. See data-theme-fallback in
-    // global.css.
+    // They get fadeColours instead.
     const touch =
       window.matchMedia("(pointer: coarse)").matches ||
       window.matchMedia("(hover: none)").matches;
 
-    const canCrossFade = !!document.startViewTransition && !touch;
-
-    if (!canCrossFade) {
-      root.dataset.themeFallback = "";
-      apply();
-      // Cleared past the 0.65s the rule above runs for.
-      window.setTimeout(() => { delete root.dataset.themeFallback; }, 750);
+    if (!document.startViewTransition || touch) {
+      fadeColours(apply);
       return;
     }
-    document.documentElement.dataset.themeTransition = "";
+    root.dataset.themeTransition = "";
     const t = document.startViewTransition(apply);
-    const clear = () => { delete document.documentElement.dataset.themeTransition; };
+    const clear = () => { delete root.dataset.themeTransition; };
     // A timer as well as the promise: an interrupted transition can leave the
     // promise unsettled, and the marker with it.
     t.finished.finally(clear);

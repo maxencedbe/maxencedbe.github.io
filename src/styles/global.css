@@ -77,35 +77,23 @@ body {
   animation-name: fade-in;
 }
 
-/* The navbar recolours outright, never through the middle. Its text runs black
-   to white while the bar behind it runs white to black, so an interpolated swap
-   puts both at the same grey at the half-way point and the wordmark drops to no
-   contrast at all — it reads as "Maxence Debes" fading out and back rather than
-   changing colour. Nothing here is an opacity fade; the text only ever
-   transitions colour. Cutting the transition removes the midpoint entirely. */
-html[data-theme-swap] nav,
-html[data-theme-swap] nav *,
-html[data-theme-swap] nav *::before,
-html[data-theme-swap] nav *::after {
-  /* Colour is what has to stop interpolating, not everything: cutting the lot
-     also froze the sun/moon icon, which rotates and cross-fades on
-     `transition-all`. Narrowing the property list leaves each element's own
-     duration and easing intact, so the icon still turns while every colour in
-     the bar lands in one step. rotate and scale are listed apart from
-     transform because the icon's Tailwind classes set those properties. */
-  transition-property: opacity, transform, rotate, scale !important;
+/* No element runs its own colour transition while the theme changes: the view
+   transition, or fadeColours in Navbar.jsx, moves the whole page at once.
+   `color` is inherited, so left alone the transitions chain from parent to
+   child and parts of the page change long after the rest. Only colours are cut:
+   the sun/moon icon still turns, and whatever else was moving carries on.
+   rotate and scale are listed apart from transform because the icon's Tailwind
+   classes set those properties. */
+html[data-theme-swap],
+html[data-theme-swap] *,
+html[data-theme-swap] *::before,
+html[data-theme-swap] *::after {
+  transition-property: opacity, transform, filter, height, rotate, scale !important;
 }
 
-/* Set only while a theme swap runs without a view transition. Longer than the
-   0.5s cross-fade it stands in for, not equal to it: the cross-fade blends the
-   whole rendering at once, while this animates colour alone, so anything that
-   does not change colour switches outright and the whole thing reads quicker at
-   the same duration. The extra time evens that out. */
-html[data-theme-fallback] *,
-html[data-theme-fallback] *::before,
-html[data-theme-fallback] *::after {
-  transition-duration: 0.65s !important;
-  transition-timing-function: ease !important;
+/* On an icon the filter is its colour: dark mode inverts the black ones. */
+html[data-theme-swap] img {
+  transition-property: opacity, transform !important;
 }
 
 .no-transition *,
