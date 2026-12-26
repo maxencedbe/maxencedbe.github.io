@@ -200,20 +200,34 @@ void main(){
 // top, whatever would move it. A reload puts the page back where it was a
 // moment after this starts, and the title would leave its points behind.
 // Returns what lets go of it.
+//
+// Caught on the way down and kept from everyone else: Lenis starts before this
+// lets go, and would otherwise store up the wheel and jump at the release.
 export function holdTop() {
-  const stop = (e) => e.preventDefault();
+  const stop = (e) => { e.preventDefault(); e.stopImmediatePropagation(); };
+  const key = (e) => {
+    // The space bar still presses a button that has the focus.
+    if (/^(Arrow(Up|Down)|Page(Up|Down)|Home|End)$/.test(e.key) || (e.key === " " && e.target === document.body)) e.preventDefault();
+  };
+  const caught = { passive: false, capture: true };
   const pin = () => { if (window.scrollY) window.scrollTo(0, 0); };
   window.__introPlays = true;
   pin();
   window.addEventListener("scroll", pin);
-  window.addEventListener("wheel", stop, { passive: false });
-  window.addEventListener("touchmove", stop, { passive: false });
+  window.addEventListener("wheel", stop, caught);
+  window.addEventListener("touchmove", stop, caught);
+  window.addEventListener("keydown", key);
   return () => {
     window.removeEventListener("scroll", pin);
-    window.removeEventListener("wheel", stop);
-    window.removeEventListener("touchmove", stop);
+    window.removeEventListener("wheel", stop, caught);
+    window.removeEventListener("touchmove", stop, caught);
+    window.removeEventListener("keydown", key);
   };
 }
+
+// How far into the frame's entrance the scroll is handed back: everything is
+// all but in place by then, and only the end of its easing is left.
+export const FRAMED = 800;
 
 // The real title, above the points and masked, to be uncovered token by token
 // as they land: mask([alpha of each]), then unmask().
@@ -288,8 +302,6 @@ function writeName(block) {
   const gl = c.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: true });
   if (!gl) { c.remove(); return null; }
 
-  const release = holdTop();
-
   // --- The embedding space: clusters in an ellipsoid, a diffuse background,
   // and dust around. Each point starts near the centre and leaves later the
   // further out it settles, so the cloud unfolds.
@@ -331,7 +343,7 @@ function writeName(block) {
   // role, as a model streams.
   const text = sampleTitle(block, small);
   // Nothing to write on, in a window of no size.
-  if (!text.toks.length) { c.remove(); release(); return null; }
+  if (!text.toks.length) { c.remove(); return null; }
   const nTok = Math.max(...text.toks) + 1;
   const G0 = 1650, TOK = 95, FLY = 660;
   const firstRole = Math.min(...text.toks.filter((_, i) => text.pts[i][3]));
@@ -464,7 +476,6 @@ function writeName(block) {
     else {
       c.remove();
       unmask();
-      release();
     }
   };
   requestAnimationFrame(tick);
@@ -539,10 +550,14 @@ export function frame(el, start, F = 2200) {
 
 if (plays) {
   takeOver(el);
+  // Held from here, while the page is still blank, until the frame is in. A
+  // link straight to a section (/#contact) goes there instead.
+  let release = location.hash ? null : holdTop();
 
   document.addEventListener("intro-ready", async () => {
-    // A page reloaded part-way down is shown as it is (see Layout).
+    // A page opened part-way down is shown as it is (see Layout).
     if (window.scrollY > 200) return;
+    release ??= holdTop();
     // The page's background, while the title is measured in its own face.
     const hold = document.createElement("div");
     hold.style.cssText = `position:fixed;inset:0;z-index:9998;background:rgb(${pageBg().join(",")})`;
@@ -553,6 +568,7 @@ if (plays) {
     // The portrait settles in, then the frame comes.
     portrait(el, photo, 1350);
     frame(el, photo + 550);
+    setTimeout(release, photo + 550 + FRAMED);
     hold.remove();
   }, { once: true });
 }

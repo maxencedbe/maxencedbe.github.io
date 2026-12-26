@@ -10,7 +10,7 @@
 // text and the link an ordinary one.
 
 import { navigate } from "astro:transitions/client";
-import { PINK, clamp, gauss, sampleTitle, cover, holdTop, compile, parts, takeOver, portrait, frame } from "./intro.js";
+import { PINK, clamp, gauss, sampleTitle, cover, holdTop, compile, parts, takeOver, portrait, frame, FRAMED } from "./intro.js";
 
 const SETTLE = 800; // the points gathering into "404"
 const FLY = 950; // a point's flight to the title
@@ -182,9 +182,12 @@ async function arrive() {
   if (scene !== mine) return; // gone back already
 
   const landed = scene.fly(el.text, () => {
+    // The page stays held until the frame is in, as after the opening.
+    setTimeout(scene.release, FRAMED - 260);
+    scene.release = null;
     scene.end();
     scene = null;
-    // Scrolling is handed back (see Layout).
+    // Lenis starts (see Layout).
     document.dispatchEvent(new CustomEvent("stagger-complete"));
   });
   portrait(el, landed - 350, 1100);
