@@ -69,6 +69,15 @@ body {
 @variant dark (&:where(.dark, .dark *));
 
 
+/* Added together, not laid over one another: half of the old page over half of
+   the new one lets the black behind through, and whatever is the same in both,
+   the portrait above all, dimmed on the way. The browser does this by itself,
+   but in the default animation, which the names below replace. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: plus-lighter;
+}
+
 ::view-transition-old(root) {
   animation-name: fade-out;
 }
