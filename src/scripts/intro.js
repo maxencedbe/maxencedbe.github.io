@@ -225,10 +225,6 @@ export function holdTop() {
   };
 }
 
-// How far into the frame's entrance the scroll is handed back: everything is
-// all but in place by then, and only the end of its easing is left.
-export const FRAMED = 800;
-
 // The real title, above the points and masked, to be uncovered token by token
 // as they land: mask([alpha of each]), then unmask().
 export function cover(block, tokBox) {
@@ -550,7 +546,7 @@ export function frame(el, start, F = 2200) {
 
 if (plays) {
   takeOver(el);
-  // Held from here, while the page is still blank, until the frame is in. A
+  // Held from here, while the page is still blank, until the navbar shows. A
   // link straight to a section (/#contact) goes there instead.
   let release = location.hash ? null : holdTop();
 
@@ -568,7 +564,8 @@ if (plays) {
     // The portrait settles in, then the frame comes.
     portrait(el, photo, 1350);
     frame(el, photo + 550);
-    setTimeout(release, photo + 550 + FRAMED);
+    // The scroll is handed back as the navbar starts to show.
+    setTimeout(release, photo + 550 + 150);
     hold.remove();
   }, { once: true });
 }

@@ -287,8 +287,11 @@ const isLockedPage = isLocked;
       :global(html.intro-llm) #sidenav-wrapper-el {
         transition: none;
       }
+      /* In place, but not seen until the opening covers the page: that waits for
+         the islands to hydrate, and the bar showed for that long. */
       :global(html.intro-llm) body.is-loading #navbar-wrapper-el {
         transform: none;
+        opacity: 0;
       }
       /* A wrapper that is fading in holds its bar's z-index inside itself, and
          would sit under <main>, which then takes the clicks until the fade is
